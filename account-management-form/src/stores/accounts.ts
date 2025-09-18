@@ -12,16 +12,9 @@ export interface Account {
   password: string | null;
 }
 
-// Загрузка данных из localStorage при запуске
-let initialAccounts: Account[] = [];
-const savedAccounts = localStorage.getItem('accounts');
-if (savedAccounts) {
-  initialAccounts = JSON.parse(savedAccounts);
-}
-
 export const useAccountsStore = defineStore('accounts', {
   state: () => ({
-    accounts: initialAccounts,
+    accounts: [] as Account[],
   }),
   actions: {
     addAccount() {
@@ -34,21 +27,16 @@ export const useAccountsStore = defineStore('accounts', {
       };
       this.accounts.push(newAccount);
     },
+
     updateAccount(updatedAccount: Account) {
       const index = this.accounts.findIndex((acc) => acc.id === updatedAccount.id);
       if (index !== -1) {
         this.accounts[index] = updatedAccount;
       }
     },
+
     deleteAccount(id: string) {
       this.accounts = this.accounts.filter((acc) => acc.id !== id);
     },
   },
 });
-
-// Подписка на изменения состояния и сохранение в localStorage
-// Вызов useAccountsStore() здесь гарантирует, что подписка будет активирована
-const accountsStore = useAccountsStore();
-accountsStore.$subscribe((mutation, state) => {
-  localStorage.setItem('accounts', JSON.stringify(state.accounts));
-}, { detached: true });
